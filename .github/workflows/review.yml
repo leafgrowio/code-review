@@ -1,0 +1,90 @@
+name: Leaf code review
+
+# The reusable workflow every Leaf repository calls for pull request reviews.
+# It runs Anthropic's code-review plugin (plugins/code-review, pinned in this
+# repo) through claude-code-action, billed to Leaf's Claude API account, and
+# holds it to the caller repo's REVIEW.md and AGENTS.md or CLAUDE.md, or to
+# rules/REVIEW.md here when the repo has no REVIEW.md of its own.
+#
+# A caller (see examples/caller.yml) triggers on pull_request and
+# issue_comment and passes ANTHROPIC_API_KEY. This file decides whether to
+# review:
+# - once when a pull request is opened, reopened or marked ready for review
+#   (drafts are skipped);
+# - again whenever an org member comments "@claude review" on it.
+#
+# The action and actions/checkout are pinned to commits because this job holds
+# the API key. The plugin and rules are read from this repo at the same commit
+# as this file (job.workflow_sha), so a caller pinned to a tag or SHA gets
+# exactly that version of all three.
+
+on:
+  workflow_call:
+    secrets:
+      ANTHROPIC_API_KEY:
+        required: true
+    inputs:
+      model:
+        description: Model for the review.
+        type: string
+        default: claude-opus-5-5
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: read
+  id-token: write
+
+jobs:
+  review:
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+       contains(github.event.comment.body, '@claude review') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # On the job, not the workflow: every comment on a pull request starts the
+    # caller, including the review's own summary, and a workflow-level group
+    # would let those skipped runs cancel a review in progress.
+    concurrency:
+      group: leaf-code-review-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: true
+    env:
+      PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+      AGAIN: ${{ github.event_name == 'issue_comment' && 'A person asked for this review with @claude review. Review the pull request as it is now even if Claude has already commented on it (skip that check in step 1), and do not repeat a finding that is already posted and still applies.' || '' }}
+    steps:
+      # The caller's repository: its REVIEW.md, AGENTS.md and code.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 1
+
+      # This repository, at the commit of this workflow file: the plugin and the
+      # default rules.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .leaf-code-review
+          persist-credentials: false
+
+      - name: Choose the rules
+        id: rules
+        run: |
+          if [ -f REVIEW.md ]; then
+            echo "review=REVIEW.md at the repo root" >> "$GITHUB_OUTPUT"
+          else
+            echo "review=.leaf-code-review/rules/REVIEW.md (Leaf's default rules; this repo has no REVIEW.md)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          plugin_marketplaces: "./.leaf-code-review"
+          plugins: "code-review@leaf-code-review"
+          prompt: "/code-review:code-review --comment ${{ github.repository }}/pull/${{ env.PR }}"
+          claude_args: |
+            --model ${{ inputs.model }}
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh pr list:*),Bash(gh issue view:*),Bash(gh issue list:*),Bash(gh search:*)"
+            --max-turns 40
+            --append-system-prompt "Review against ${{ steps.rules.outputs.review }}, and the repo's AGENTS.md or CLAUDE.md at the root if there is one: together they define what counts as a finding, what to always check and what not to report. Start every comment with its severity in bold, **Important** or **Nit**, and report at most five Nits. The .leaf-code-review folder is the review tooling, not part of the pull request: never review it. ${{ env.AGAIN }}"
