@@ -59,13 +59,13 @@ jobs:
       AGAIN: ${{ github.event_name == 'issue_comment' && 'A person asked for this review with @claude review. Review the pull request as it is now even if Claude has already commented on it (skip that check in step 1), and do not repeat a finding that is already posted and still applies.' || '' }}
     steps:
       # The caller's repository: its REVIEW.md, AGENTS.md and code.
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
 
       # This repository, at the commit of this workflow file: the plugin and the
       # default rules.
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
