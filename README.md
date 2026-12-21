@@ -4,7 +4,7 @@ The pull request review every Leaf repository uses. One reusable workflow runs A
 
 ## What a repo gets
 
-- A review when a pull request is opened, reopened or marked ready for review (drafts are skipped).
+- A review when a pull request is opened, reopened or marked ready for review. Drafts are skipped, and so are Dependabot's pull requests, which GitHub runs without secrets: comment `@claude review` on one to review it.
 - A fresh review whenever someone in the org comments `@claude review` on the pull request.
 - Inline comments on the lines that matter, each starting with **Important** or **Nit**, and a summary comment. Only findings the review has verified are posted.
 

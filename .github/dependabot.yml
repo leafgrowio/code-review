@@ -1,6 +1,7 @@
 # Proposes updates to the actions pinned in .github/workflows as pull requests,
-# keeping the commit-SHA pins (with the tag in a comment). Each update is
-# reviewed and merged like any other change; callers move their pin after.
+# keeping the commit-SHA pins (with the tag in a comment). Dependabot's pull
+# requests get no Actions secrets, so the automatic review skips them: comment
+# "@claude review" on one to review it, then merge; callers move their pin after.
 version: 2
 updates:
   - package-ecosystem: github-actions
