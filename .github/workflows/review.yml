@@ -7,7 +7,8 @@ name: Leaf code review
 # rules/REVIEW.md here when the repo has no REVIEW.md of its own.
 #
 # A caller (see examples/caller.yml) triggers on pull_request and
-# issue_comment and passes ANTHROPIC_API_KEY. This file decides whether to
+# issue_comment and passes the org's CODE_REVIEW_ANTHROPIC_API_KEY secret as
+# ANTHROPIC_API_KEY. This file decides whether to
 # review:
 # - once when a pull request is opened, reopened or marked ready for review
 #   (drafts are skipped);

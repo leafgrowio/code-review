@@ -18,4 +18,4 @@ jobs:
   review:
     uses: leafgrowio/code-review/.github/workflows/review.yml@<commit SHA>
     secrets:
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.CODE_REVIEW_ANTHROPIC_API_KEY }}
