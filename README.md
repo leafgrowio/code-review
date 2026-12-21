@@ -6,7 +6,8 @@ The pull request review every Leaf repository uses. One reusable workflow runs A
 
 - A review when a pull request is opened, reopened or marked ready for review. Drafts are skipped, and so are Dependabot's pull requests, which GitHub runs without secrets: comment `@claude review` on one to review it.
 - A fresh review whenever someone in the org comments `@claude review` on the pull request.
-- Inline comments on the lines that matter, each starting with **Important** or **Nit**, and a summary comment. Only findings the review has verified are posted.
+- Inline comments on the lines that matter, each starting with **Important** or **Nit**, and a summary comment, posted by `github-actions[bot]`. Only findings the review has verified are posted.
+- No `id-token` permission: the job uses its own GitHub token, so a repo's Google Cloud or other cloud sign-in never trusts it.
 
 ## Add it to a repo
 

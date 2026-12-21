@@ -14,6 +14,9 @@ name: Leaf code review
 #   (drafts are skipped, and so are Dependabot's, which get no secrets);
 # - again whenever an org member comments "@claude review" on it.
 #
+# Comments are posted with the job's own GITHUB_TOKEN (as github-actions[bot]),
+# which needs no id-token permission and doesn't start further workflow runs.
+#
 # The action and actions/checkout are pinned to commits because this job holds
 # the API key. The plugin and rules are read from this repo at the same commit
 # as this file (job.workflow_sha), so a caller pinned to a tag or SHA gets
@@ -34,7 +37,6 @@ permissions:
   contents: read
   pull-requests: write
   issues: read
-  id-token: write
 
 jobs:
   review:
@@ -46,9 +48,9 @@ jobs:
        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # On the job, not the workflow: every comment on a pull request starts the
-    # caller, including the review's own summary, and a workflow-level group
-    # would let those skipped runs cancel a review in progress.
+    # On the job, not the workflow: every comment a person makes on a pull
+    # request starts the caller, and a workflow-level group would let those
+    # skipped runs cancel a review in progress.
     concurrency:
       group: leaf-code-review-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number }}
       cancel-in-progress: true
@@ -82,6 +84,10 @@ jobs:
       - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # The job's own token, so the action never signs in as the Claude
+          # GitHub App and the job needs no id-token: a caller's cloud sign-in
+          # (Workload Identity Federation) must never trust this job.
+          github_token: ${{ github.token }}
           plugin_marketplaces: "./.leaf-code-review"
           plugins: "code-review@leaf-code-review"
           prompt: "/code-review:code-review --comment ${{ github.repository }}/pull/${{ env.PR }}"
