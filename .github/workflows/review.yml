@@ -48,9 +48,9 @@ jobs:
        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # On the job, not the workflow: every comment on a pull request starts the
-    # caller, including the review's own summary, and a workflow-level group
-    # would let those skipped runs cancel a review in progress.
+    # On the job, not the workflow: every comment a person makes on a pull
+    # request starts the caller, and a workflow-level group would let those
+    # skipped runs cancel a review in progress.
     concurrency:
       group: leaf-code-review-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number }}
       cancel-in-progress: true
