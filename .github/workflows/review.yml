@@ -11,7 +11,7 @@ name: Leaf code review
 # ANTHROPIC_API_KEY. This file decides whether to
 # review:
 # - once when a pull request is opened, reopened or marked ready for review
-#   (drafts are skipped);
+#   (drafts are skipped, and so are Dependabot's, which get no secrets);
 # - again whenever an org member comments "@claude review" on it.
 #
 # The action and actions/checkout are pinned to commits because this job holds
@@ -39,7 +39,8 @@ permissions:
 jobs:
   review:
     if: >-
-      (github.event_name == 'pull_request' && github.event.pull_request.draft == false) ||
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
+       github.event.pull_request.user.login != 'dependabot[bot]') ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
        contains(github.event.comment.body, '@claude review') &&
        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
