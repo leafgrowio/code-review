@@ -1,0 +1,12 @@
+# Proposes updates to the actions pinned in .github/workflows as pull requests,
+# keeping the commit-SHA pins (with the tag in a comment). Each update is
+# reviewed and merged like any other change; callers move their pin after.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
