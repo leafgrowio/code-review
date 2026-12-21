@@ -1,0 +1,12 @@
+{
+  "name": "leaf-code-review",
+  "description": "Leaf's code review: Anthropic's code-review plugin, pinned and run on every Leaf repo that asks for reviews.",
+  "owner": { "name": "Leaf", "email": "engineering@leaf.fm" },
+  "plugins": [
+    {
+      "name": "code-review",
+      "source": "./plugins/code-review",
+      "description": "Reviews a pull request with several agents and posts only findings it has verified. From anthropics/claude-plugins-official; see plugins/code-review/UPSTREAM.md."
+    }
+  ]
+}

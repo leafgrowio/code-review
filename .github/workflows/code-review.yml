@@ -1,0 +1,21 @@
+# This repo reviews its own pull requests with the workflow it ships, from the
+# same commit (a local call), so a change to review.yml is reviewed by itself.
+name: Code review
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: read
+  id-token: write
+
+jobs:
+  review:
+    uses: ./.github/workflows/review.yml
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.CODE_REVIEW_ANTHROPIC_API_KEY }}
