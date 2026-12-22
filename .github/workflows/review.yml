@@ -57,7 +57,7 @@ jobs:
       cancel-in-progress: true
     env:
       PR: ${{ github.event.pull_request.number || github.event.issue.number }}
-      AGAIN: ${{ github.event_name == 'issue_comment' && 'A person asked for this review with @claude review. Review the pull request as it is now even if Claude has already commented on it (skip that check in step 1), and do not repeat a finding that is already posted and still applies.' || '' }}
+      AGAIN: ${{ github.event_name == 'issue_comment' && 'A person asked for this review with @claude review. Review the pull request as it is now even if Claude has already commented on it (skip that check in step 1), and do not repeat a finding that is already posted and still applies.' || github.event.action == 'synchronize' && 'New commits were pushed. Review the pull request as it is now even if Claude has already commented on it (skip that check in step 1), and do not repeat a finding that is already posted and still applies.' || '' }}
     steps:
       # The caller's repository: its REVIEW.md, AGENTS.md and code.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
