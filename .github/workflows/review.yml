@@ -13,7 +13,9 @@ name: Leaf code review
 # - once when a pull request is opened, reopened or marked ready for review
 #   (drafts are skipped, and so are Dependabot's, which get no secrets; of the
 #   other bots, only Leaf's own leaf-signal-ops is let through);
-# - again whenever an org member comments "@claude review" on it.
+# - again whenever an org member comments "@claude review" on it;
+# - again on every push, for a caller that also triggers on synchronize (only this
+#   repo does, because its main requires the check).
 #
 # Comments are posted with the job's own GITHUB_TOKEN (as github-actions[bot]),
 # which needs no id-token permission and doesn't start further workflow runs.
