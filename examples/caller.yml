@@ -1,5 +1,5 @@
 # Copy to .github/workflows/code-review.yml in a Leaf repository.
-# Pin @<commit SHA> to the release you want (README.md, "Versions").
+# It follows main, so improvements arrive on their own (README.md, "Versions").
 name: Code review
 
 on:
@@ -15,6 +15,6 @@ permissions:
 
 jobs:
   review:
-    uses: leafgrowio/code-review/.github/workflows/review.yml@<commit SHA>
+    uses: leafgrowio/code-review/.github/workflows/review.yml@main
     secrets:
       ANTHROPIC_API_KEY: ${{ secrets.CODE_REVIEW_ANTHROPIC_API_KEY }}

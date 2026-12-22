@@ -20,8 +20,8 @@ name: Leaf code review
 #
 # The action and actions/checkout are pinned to commits because this job holds
 # the API key. The plugin and rules are read from this repo at the same commit
-# as this file (job.workflow_sha), so a caller pinned to a tag or SHA gets
-# exactly that version of all three.
+# as this file (job.workflow_sha), so one review
+# never mixes versions, whether the caller follows main or pins a commit.
 
 on:
   workflow_call:

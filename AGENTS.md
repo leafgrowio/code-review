@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repo is the pull request review that every Leaf repository calls. A change here reaches every repo that moves its pin to it, so treat each change as a release.
+This repo is the pull request review that every Leaf repository calls. Callers follow `main`, so a merge here reaches every repo at its next review: treat each merge as a release, and revert here to undo one.
 
 - **Changes go through a pull request.** `main` is protected; the repo reviews its own pull requests with the workflow it ships.
 - **`plugins/code-review/` is Anthropic's plugin, unchanged.** Don't edit it. Leaf's instructions go in `rules/REVIEW.md` or the prompt in `.github/workflows/review.yml`. To update the plugin, follow `plugins/code-review/UPSTREAM.md`.
