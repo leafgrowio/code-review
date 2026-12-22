@@ -1,10 +1,12 @@
 # This repo reviews its own pull requests with the workflow it ships, from the
 # same commit (a local call), so a change to review.yml is reviewed by itself.
+# Unlike other callers it also runs on every push: main requires this check, and a
+# new commit has none until the review runs on it.
 name: Code review
 
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review]
+    types: [opened, reopened, ready_for_review, synchronize]
   issue_comment:
     types: [created]
 
