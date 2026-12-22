@@ -11,7 +11,8 @@ name: Leaf code review
 # ANTHROPIC_API_KEY. This file decides whether to
 # review:
 # - once when a pull request is opened, reopened or marked ready for review
-#   (drafts are skipped, and so are Dependabot's, which get no secrets);
+#   (drafts are skipped, and so are Dependabot's, which get no secrets; of the
+#   other bots, only Leaf's own leaf-signal-ops is let through);
 # - again whenever an org member comments "@claude review" on it.
 #
 # Comments are posted with the job's own GITHUB_TOKEN (as github-actions[bot]),
@@ -88,6 +89,10 @@ jobs:
           # GitHub App and the job needs no id-token: a caller's cloud sign-in
           # (Workload Identity Federation) must never trust this job.
           github_token: ${{ github.token }}
+          # The action refuses pull requests opened by a bot. Only Leaf's own app is
+          # allowed, never '*', and only on its own pull requests: a non-empty value
+          # also changes the action's permission mode, which people's reviews keep.
+          allowed_bots: ${{ github.event.pull_request.user.login == 'leaf-signal-ops[bot]' && 'leaf-signal-ops[bot]' || '' }}
           plugin_marketplaces: "./.leaf-code-review"
           plugins: "code-review@leaf-code-review"
           prompt: "/code-review:code-review --comment ${{ github.repository }}/pull/${{ env.PR }}"
