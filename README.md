@@ -12,7 +12,7 @@ The pull request review every Leaf repository uses. One reusable workflow runs A
 
 ## Add it to a repo
 
-1. Copy [`examples/caller.yml`](examples/caller.yml) to `.github/workflows/code-review.yml` in the repo, and replace `<commit SHA>` with the commit of the release you want (see Versions).
+1. Copy [`examples/caller.yml`](examples/caller.yml) to `.github/workflows/code-review.yml` in the repo as it is: it follows `main` (see Versions).
 2. Give the repo access to the `CODE_REVIEW_ANTHROPIC_API_KEY` organisation secret: in the org's Settings › Secrets and variables › Actions, add the repo to the secret's selected repositories (ask Gilbert). It's a Console key used only for reviews, never a personal key or another job's key.
 3. Optional, recommended: add a `REVIEW.md` at the repo root saying what counts as **Important** in that repo and what to always check. Without one, the review uses [`rules/REVIEW.md`](rules/REVIEW.md), Leaf's defaults. The repo's `AGENTS.md` or `CLAUDE.md` is read either way.
 4. Merge it. GitHub only runs the review once the caller file is on the default branch, so the pull request that adds it won't be reviewed. Test it by commenting `@claude review` on the next pull request.
@@ -30,7 +30,15 @@ The pull request review every Leaf repository uses. One reusable workflow runs A
 
 ## Versions
 
-Callers pin a commit SHA of this repo, never `main`: the job holds the API key, so what it runs changes only when a repo moves its pin on purpose. The workflow reads the plugin and the default rules from this repo at the same commit as itself, so one pin covers all three.
+Callers use `@main`, so a change merged here reaches every repo on its next review, with no pull request in the callers. The workflow reads the plugin and the default rules from this repo at the same commit as itself, so one review never mixes versions.
+
+That makes `main` the release, and a bad change reaches every repo at once, in a job that holds the API key and can read the caller's code. So:
+
+- `main` takes pull requests only, with the review check passing and an approval from a code owner (`.github/CODEOWNERS`).
+- Third-party actions in `review.yml` stay pinned to a commit SHA.
+- **To undo a change,** revert it here. Every repo is back on the old version at its next review.
+
+A caller's own file changes only when what it grants changes: its triggers, its `permissions` or the secret. GitHub doesn't let this workflow take more than the caller gives it. If a repo has to stay on one version, it can pin a commit SHA instead of `main`.
 
 ## Using the plugin locally
 

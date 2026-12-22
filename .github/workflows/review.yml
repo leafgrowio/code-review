@@ -13,15 +13,17 @@ name: Leaf code review
 # - once when a pull request is opened, reopened or marked ready for review
 #   (drafts are skipped, and so are Dependabot's, which get no secrets; of the
 #   other bots, only Leaf's own leaf-signal-ops is let through);
-# - again whenever an org member comments "@claude review" on it.
+# - again whenever an org member comments "@claude review" on it;
+# - again on every push, for a caller that also triggers on synchronize (only this
+#   repo does, because its main requires the check).
 #
 # Comments are posted with the job's own GITHUB_TOKEN (as github-actions[bot]),
 # which needs no id-token permission and doesn't start further workflow runs.
 #
 # The action and actions/checkout are pinned to commits because this job holds
 # the API key. The plugin and rules are read from this repo at the same commit
-# as this file (job.workflow_sha), so a caller pinned to a tag or SHA gets
-# exactly that version of all three.
+# as this file (job.workflow_sha), so one review
+# never mixes versions, whether the caller follows main or pins a commit.
 
 on:
   workflow_call:
@@ -57,7 +59,7 @@ jobs:
       cancel-in-progress: true
     env:
       PR: ${{ github.event.pull_request.number || github.event.issue.number }}
-      AGAIN: ${{ github.event_name == 'issue_comment' && 'A person asked for this review with @claude review. Review the pull request as it is now even if Claude has already commented on it (skip that check in step 1), and do not repeat a finding that is already posted and still applies.' || '' }}
+      AGAIN: ${{ github.event_name == 'issue_comment' && 'A person asked for this review with @claude review. Review the pull request as it is now even if Claude has already commented on it (skip that check in step 1), and do not repeat a finding that is already posted and still applies.' || github.event.action == 'synchronize' && 'New commits were pushed. Review the pull request as it is now even if Claude has already commented on it (skip that check in step 1), and do not repeat a finding that is already posted and still applies.' || '' }}
     steps:
       # The caller's repository: its REVIEW.md, AGENTS.md and code.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
